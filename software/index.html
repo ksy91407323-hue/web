@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소프트웨어학과 샘플</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 밝고 자신감 있는 학과 소개, 군더더기 없이 정보가 바로 보이게
+   IDEA: 4년 과정을 하나의 저장소 커밋 그래프처럼 보여주는 학과 안내 포스터
+   PICTURE: 1~4학년 브랜치가 갈라졌다 캡스톤에서 합쳐지는 로드맵 그래프
+   COLOUR/TYPE: 흑백 + 민트 한 가지, Space Grotesk 700 + Noto Sans KR
+   LAYOUT: 첫 화면은 민트 필드(제목, 핵심 숫자) 반, 흰 필드(그래프) 반 */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0b0c0c);--ink:light-dark(#0b0c0c,#f3f5f4);
+  --sub:light-dark(#4d5352,#a9b1af);--line:light-dark(#e3e6e5,#262a29);
+  --mint:light-dark(#b8f5d0,#b8f5d0);--onmint:#0b0c0c;
+  --soft:light-dark(#f4f6f5,#151817);--card:light-dark(#fff,#111413)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+a{color:inherit}
+h1,h2,h3{font-family:"Space Grotesk","Noto Sans KR",sans-serif;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.1;font-weight:900}
+h3{font-size:19px;line-height:1.3}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.soft{background:var(--soft)}
+.lead{color:var(--sub);max-width:62ch;margin:12px 0 36px}
+.note{font-size:13px;color:var(--sub);margin-top:20px}
+
+/* 헤더 */
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding:12px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;text-decoration:none}
+.logo b{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--ink);color:var(--bg);font-family:"Space Grotesk";font-size:15px}
+.nav{display:flex;gap:4px 18px;flex-wrap:wrap}
+.nav a{text-decoration:none;color:var(--sub);font-size:15px;padding:10px 0}
+.nav a:hover,.nav a:focus-visible{color:var(--ink)}
+
+/* 히어로 */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:min(78vh,640px)}
+.hero-l{background:var(--mint);color:var(--onmint);padding:clamp(40px,6vw,80px) max(5vw,16px);display:flex;flex-direction:column;justify-content:center;gap:24px}
+.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.08;font-weight:900}
+.hero p{margin:0;font-size:17px;max-width:44ch}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:2px solid var(--onmint);padding-top:20px}
+.facts strong{display:block;font-family:"Space Grotesk";font-size:clamp(28px,3.4vw,40px);line-height:1}
+.facts span{font-size:14px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid var(--onmint)}
+.btn.fill{background:var(--onmint);color:var(--mint)}
+.btn:focus-visible,.tab:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.hero-r{position:relative;background:var(--bg);display:grid;place-items:center;padding:24px}
+.hero-r svg{width:100%;height:100%;max-height:560px}
+.g-line{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.g-dot{fill:var(--bg);stroke:var(--ink);stroke-width:3}
+.g-dot.on{fill:var(--mint)}
+.g-lab{fill:var(--ink);font:700 15px "Noto Sans KR",sans-serif}
+.g-sub{fill:var(--sub);font:400 13px "Noto Sans KR",sans-serif}
+.g-flow{stroke-dasharray:6 10;animation:flow 1.6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-32}}
+
+/* 교육목표 */
+.goals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+.goals li{list-style:none;padding:24px 20px 8px 0}
+.goals li+li{padding-left:20px;border-left:1px solid var(--line)}
+.goals em{font-style:normal;font-family:"Space Grotesk";font-weight:700;font-size:15px;display:inline-block;background:var(--mint);color:var(--onmint);border-radius:6px;padding:0 8px;margin-bottom:12px}
+.goals p{margin:8px 0 0;color:var(--sub)}
+.goals ul{padding:0;margin:0;display:contents}
+.mission{font-size:clamp(20px,2.4vw,26px);font-weight:700;line-height:1.45;max-width:30ch;margin:0 0 36px}
+
+/* 교육과정 */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.tab{min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 16px "Noto Sans KR",sans-serif;cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.term{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.term h3{margin-bottom:12px}
+.term table{width:100%;border-collapse:collapse}
+.term td{padding:10px 0;border-top:1px solid var(--line)}
+.term td:last-child{text-align:right;white-space:nowrap;color:var(--sub)}
+.tagx{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:6px;color:var(--sub);vertical-align:2px}
+
+/* 진로 */
+.career{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.jobs{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.jobs li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-weight:500}
+.path{background:var(--ink);color:var(--bg);border-radius:20px;padding:28px}
+.path h3{margin-bottom:14px}
+.path ul{margin:0;padding-left:18px}
+.path li{margin:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chips span{background:var(--mint);color:var(--onmint);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:500}
+
+/* 교수진 */
+.people{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.people li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.av{width:56px;height:56px;border-radius:50%;background:var(--mint);color:var(--onmint);display:grid;place-items:center;font-weight:900;font-size:20px;margin-bottom:14px}
+.people strong{display:block;font-size:17px}
+.people span{display:block;color:var(--sub);font-size:14px}
+
+/* 졸업작품 */
+.shows{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.show{flex:0 0 min(320px,82%);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.show svg{display:block;width:100%;height:150px;background:var(--soft)}
+.show div{padding:18px}
+.show p{margin:6px 0 0;color:var(--sub);font-size:15px}
+.rowhead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.arrows{display:flex;gap:8px}
+.arrows button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
+
+/* 공지 */
+.news{list-style:none;padding:0;margin:0;border-top:2px solid var(--ink)}
+.news li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.news .k{font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--soft);white-space:nowrap}
+.news .k.hot{background:var(--mint);color:var(--onmint)}
+.news time{color:var(--sub);font-size:14px;white-space:nowrap;font-family:"Space Grotesk"}
+
+/* 연락처, 푸터 */
+.contact{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.contact div{border-left:3px solid var(--mint);padding:2px 0 2px 16px}
+.contact span{font-size:14px;color:var(--sub)}
+.contact p{margin:4px 0 0;font-weight:700}
+footer{background:var(--ink);color:var(--bg);padding:28px max(5vw,16px);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media(max-width:900px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .hero-r{min-height:360px}
+  .goals{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .goals li:nth-child(3){padding-left:0;border-left:0}
+  .career{grid-template-columns:minmax(0,1fr)}
+  .contact{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .nav{gap:2px 14px}.nav a{font-size:14px}
+  .goals,.terms,.jobs,.contact{grid-template-columns:minmax(0,1fr)}
+  .goals li+li{padding-left:0;border-left:0;border-top:1px solid var(--line)}
+  .news li{grid-template-columns:auto minmax(0,1fr)}
+  .news time{grid-column:2}
+}
+@media(prefers-reduced-motion:reduce){.g-flow{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top"><b>SW</b>소프트웨어학과</a>
+    <nav class="nav" aria-label="주 메뉴">
+      <a href="#about">학과안내</a>
+      <a href="#curriculum">교육과정</a>
+      <a href="#career">진로</a>
+      <a href="#people">교수진</a>
+      <a href="#shows">졸업작품</a>
+      <a href="#news">공지사항</a>
+      <a href="#contact">연락처</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-l">
+      <h1>직접 만들며 배우는<br>소프트웨어학과</h1>
+      <p>프로그래밍 기초부터 AI, 웹, 데이터까지. 매 학기 프로젝트로 기획하고 만들고 배포해 보는 4년을 보냅니다.</p>
+      <div class="facts">
+        <div><strong>4년</strong><span>PBL 중심 교육과정</span></div>
+        <div><strong>7명</strong><span>전임 교수진</span></div>
+        <div><strong>4개</strong><span>교육목표</span></div>
+      </div>
+      <div class="cta">
+        <a class="btn fill" href="#curriculum">교육과정 보기</a>
+        <a class="btn" href="#news">공지사항</a>
+      </div>
+    </div>
+    <div class="hero-r" aria-label="1학년부터 4학년까지 이어지는 학습 로드맵">
+      <svg id="graph" viewBox="0 0 520 520" role="img" aria-labelledby="gt">
+        <title id="gt">학년별 로드맵: 기초에서 시작해 웹, AI, 시스템으로 갈라졌다가 캡스톤 디자인에서 합쳐짐</title>
+      </svg>
+    </div>
+  </section>
+
+  <section id="about" class="band">
+    <div class="wrap">
+      <h2>학과안내</h2>
+      <p class="lead">교육목표와 인재상을 한눈에 정리했습니다.</p>
+      <p class="mission">지능정보화 사회의 기반이 되는 실용적 소프트웨어의 개발, 기획, 운영에 능한 창의적 전문인력을 기릅니다.</p>
+      <ul class="goals">
+        <li><em>실무</em><h3>문제를 해결하는 실무인력</h3><p>소프트웨어 현장의 실제 문제를 다룰 수 있는 역량</p></li>
+        <li><em>창의</em><h3>설계에 창의성을 더하는 전문인력</h3><p>공학 설계와 응용에 새로운 아이디어를 적용</p></li>
+        <li><em>책임</em><h3>소양과 책임의식을 갖춘 기술인력</h3><p>사회 발전에 기여하는 직업 윤리와 태도</p></li>
+        <li><em>리더</em><h3>세계와 소통하는 리더</h3><p>국제화 사회에서 자신의 역량과 의견을 표현</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="curriculum" class="band soft">
+    <div class="wrap">
+      <h2>교육과정</h2>
+      <p class="lead">학년을 골라 학기별 주요 과목을 확인하세요.</p>
+      <div class="tabs" role="tablist" aria-label="학년 선택" id="tabs"></div>
+      <div class="terms" id="terms" role="tabpanel"></div>
+      <p class="note">1학년 과목은 실제 교육과정 기준이고, 2~4학년은 샘플 예시입니다.</p>
+    </div>
+  </section>
+
+  <section id="career" class="band">
+    <div class="wrap career">
+      <div>
+        <h2>졸업 후 진로</h2>
+        <p class="lead">데이터, AI, 모바일, 보안 등 소프트웨어가 필요한 모든 곳으로 나아갑니다.</p>
+        <ul class="jobs">
+          <li>빅데이터 분석·모델링</li>
+          <li>머신러닝·AI 개발</li>
+          <li>IoT·네트워크 소프트웨어</li>
+          <li>모바일 앱 개발</li>
+          <li>임베디드·인터넷 서비스</li>
+          <li>정보보호·보안</li>
+          <li>데이터베이스 전문가</li>
+          <li>서비스 기획</li>
+        </ul>
+      </div>
+      <div class="path">
+        <h3>이런 길도 있어요</h3>
+        <ul>
+          <li>대학원 진학 후 연구원, 교수</li>
+          <li>기술고시로 변리사, 공무원</li>
+          <li>스타트업 창업</li>
+        </ul>
+        <div class="chips"><span>네이버</span><span>카카오</span><span>넥슨</span><span>SK C&amp;C</span><span>KT</span><span>LG CNS</span><span>삼성전자</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="people" class="band soft">
+    <div class="wrap">
+      <h2>교수진</h2>
+      <p class="lead">전공 분야별 교수진을 소개합니다.</p>
+      <ul class="people" id="people-list"></ul>
+      <p class="note">교수 이름과 분야는 샘플이며 실제 정보로 바꿔 넣을 자리입니다.</p>
+    </div>
+  </section>
+
+  <section id="shows" class="band">
+    <div class="wrap">
+      <div class="rowhead">
+        <div><h2>졸업작품전</h2><p class="lead">4년의 결과물을 캡스톤 디자인으로 선보입니다.</p></div>
+        <div class="arrows"><button type="button" id="prev" aria-label="이전 작품">←</button><button type="button" id="next" aria-label="다음 작품">→</button></div>
+      </div>
+      <div class="shows" id="show-list" tabindex="0" aria-label="졸업작품 목록"></div>
+      <p class="note">작품 내용은 샘플 예시입니다.</p>
+    </div>
+  </section>
+
+  <section id="news" class="band soft">
+    <div class="wrap">
+      <h2>공지사항</h2>
+      <p class="lead">학과 공지와 취업·공모전 소식을 모았습니다.</p>
+      <ul class="news">
+        <li><span class="k hot">학사</span><span>2027학년도 1학기 미래설계학기(학점제) 신청 안내</span><time datetime="2026-11-24">2026.11.24</time></li>
+        <li><span class="k hot">필수</span><span>학과 전공교육과정 의견 수렴 설문</span><time datetime="2026-11-20">2026.11.20</time></li>
+        <li><span class="k">행사</span><span>2026-2 캡스톤디자인 경진대회 참가 신청 및 결과보고서 제출</span><time datetime="2026-11-13">2026.11.13</time></li>
+        <li><span class="k">졸업</span><span>2026년 졸업심사 결과, 전시회 안내 및 졸업논문 제출</span><time datetime="2026-11-10">2026.11.10</time></li>
+        <li><span class="k">공모전</span><span>데이터 활용 해커톤 대회 참가자 모집</span><time datetime="2026-05-12">2026.05.12</time></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="contact" class="band">
+    <div class="wrap">
+      <h2>연락처</h2>
+      <p class="lead">학과 사무실로 문의해 주세요.</p>
+      <div class="contact">
+        <div><span>학과 사무실</span><p>공과대학 ○○관 000호</p></div>
+        <div><span>전화</span><p>000-000-0000</p></div>
+        <div><span>이메일</span><p>software@example.ac.kr</p></div>
+        <div><span>운영 시간</span><p>평일 09:00~18:00</p></div>
+      </div>
+      <p class="note">연락처는 샘플이며 실제 정보로 바꿔 넣을 자리입니다.</p>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 소프트웨어학과 · 샘플 페이지</span><a href="#top">맨 위로 ↑</a></div></footer>
+
+<script>
+{
+  const NS='http://www.w3.org/2000/svg';
+  // 로드맵 그래프
+  const g=document.getElementById('graph');
+  const lanes={main:175,web:305,ai:435};
+  const rows=[70,170,270,370,460];
+  const paths=[
+    `M${lanes.main} ${rows[0]} V${rows[4]}`,
+    `M${lanes.main} ${rows[1]} C${lanes.main} ${rows[1]+50} ${lanes.web} ${rows[1]+30} ${lanes.web} ${rows[2]} V${rows[3]} C${lanes.web} ${rows[3]+50} ${lanes.main} ${rows[3]+40} ${lanes.main} ${rows[4]}`,
+    `M${lanes.main} ${rows[1]} C${lanes.main} ${rows[1]+60} ${lanes.ai} ${rows[1]+20} ${lanes.ai} ${rows[2]} V${rows[3]} C${lanes.ai} ${rows[3]+60} ${lanes.main} ${rows[3]+40} ${lanes.main} ${rows[4]}`
+  ];
+  const dots=[
+    [lanes.main,rows[0],'1학년','프로그래밍 기초','start'],
+    [lanes.main,rows[1],'2학년','자료구조 · 객체지향','start'],
+    [lanes.main,rows[2],'시스템','운영체제 · DB','start'],
+    [lanes.web,rows[2],'웹·앱','',''],
+    [lanes.ai,rows[2],'AI·데이터','',''],
+    [lanes.main,rows[3],'3학년','알고리즘 · 네트워크','start'],
+    [lanes.web,rows[3],'','',''],
+    [lanes.ai,rows[3],'','',''],
+    [lanes.main,rows[4],'4학년','캡스톤 디자인','start']
+  ];
+  let svg='';
+  paths.forEach(d=>{svg+=`<path class="g-line" d="${d}"/><path class="g-line g-flow" d="${d}" stroke-opacity=".25"/>`});
+  dots.forEach(([x,y,t,s,a],i)=>{
+    const r=(i===0||i===dots.length-1)?14:10;
+    svg+=`<circle class="g-dot ${i===dots.length-1||i===0?'on':''}" cx="${x}" cy="${y}" r="${r}"/>`;
+    if(t&&a==='start'){
+      svg+=`<text class="g-lab" x="${x-28}" y="${y-2}" text-anchor="end">${t}</text>`;
+      if(s)svg+=`<text class="g-sub" x="${x-28}" y="${y+17}" text-anchor="end">${s}</text>`;
+    }else if(t){
+      svg+=`<text class="g-lab" x="${x}" y="${y-22}" text-anchor="middle">${t}</text>`;
+    }
+  });
+  g.insertAdjacentHTML('beforeend',svg);
+
+  // 교육과정 탭
+  const years=[
+    {y:'1학년',t:[
+      ['1학기',[['컴퓨터프로그래밍Ⅰ','PBL',3],['컴퓨터프로그래밍실습Ⅰ','PBL',3],['소프트웨어개론','',3],['확률통계','',3],['전공체험','',2]]],
+      ['2학기',[['컴퓨터프로그래밍Ⅱ','PBL',3],['컴퓨터프로그래밍실습Ⅱ','PBL',3],['이산수학','',3],['웹프로그래밍 및 AI에이전트 활용','',3],['전공체험','',2]]]]},
+    {y:'2학년',t:[
+      ['1학기',[['자료구조','',3],['객체지향프로그래밍','',3],['컴퓨터구조','',3],['선형대수','',3]]],
+      ['2학기',[['알고리즘 기초','',3],['웹서비스 개발','PBL',3],['데이터베이스','',3],['리눅스 시스템','',3]]]]},
+    {y:'3학년',t:[
+      ['1학기',[['운영체제','',3],['컴퓨터네트워크','',3],['머신러닝','',3],['모바일 프로그래밍','PBL',3]]],
+      ['2학기',[['소프트웨어공학','',3],['정보보호','',3],['딥러닝','',3],['클라우드 컴퓨팅','',3]]]]},
+    {y:'4학년',t:[
+      ['1학기',[['캡스톤디자인Ⅰ','PBL',3],['빅데이터 처리','',3],['인공지능 응용','',3]]],
+      ['2학기',[['캡스톤디자인Ⅱ','PBL',3],['현장실습','',3],['기술창업','',3]]]]}
+  ];
+  const tabs=document.getElementById('tabs'),terms=document.getElementById('terms');
+  tabs.innerHTML=years.map((v,i)=>`<button class="tab" role="tab" id="tab-${i}" aria-selected="${i===0}" data-i="${i}">${v.y}</button>`).join('');
+  const show=i=>{
+    tabs.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.i==i));
+    terms.setAttribute('aria-labelledby','tab-'+i);
+    terms.innerHTML=years[i].t.map(([n,list])=>{
+      const sum=list.reduce((a,c)=>a+c[2],0);
+      return `<div class="term"><h3>${years[i].y} ${n}</h3><table>${list.map(([c,tag,h])=>`<tr><td>${c}${tag?`<span class="tagx">${tag}</span>`:''}</td><td>${h}학점</td></tr>`).join('')}<tr><td><strong>합계</strong></td><td><strong>${sum}학점</strong></td></tr></table></div>`;
+    }).join('');
+  };
+  tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)show(+b.dataset.i)});
+  tabs.addEventListener('keydown',e=>{
+    const cur=+document.activeElement.dataset.i;if(isNaN(cur))return;
+    let n=null;if(e.key==='ArrowRight')n=(cur+1)%years.length;if(e.key==='ArrowLeft')n=(cur+years.length-1)%years.length;
+    if(n!==null){e.preventDefault();show(n);document.getElementById('tab-'+n).focus()}
+  });
+  show(0);
+
+  // 교수진
+  const people=[['김','김지훈 교수','인공지능 · 머신러닝'],['이','이수민 교수','데이터베이스 · 빅데이터'],['박','박도윤 교수','컴퓨터네트워크 · IoT'],['최','최하은 교수','소프트웨어공학'],['정','정민재 교수','정보보호 · 보안'],['한','한서연 교수','컴퓨터비전'],['윤','윤태오 교수','임베디드 시스템']];
+  document.getElementById('people-list').innerHTML=people.map(([a,n,f])=>`<li><div class="av" aria-hidden="true">${a}</div><strong>${n}</strong><span>${f}</span></li>`).join('');
+
+  // 졸업작품
+  const works=[['캠퍼스 길찾기 앱','교내 건물과 강의실을 안내하는 모바일 앱',0],['AI 학습 도우미','강의 자료를 요약하고 퀴즈를 만들어 주는 챗봇',1],['스마트 화분','센서로 흙 상태를 읽어 물 주기를 알려주는 IoT 기기',2],['중고 교재 마켓','학생끼리 교재를 사고파는 웹 서비스',3],['보안 점검 도구','웹사이트의 취약한 설정을 찾아주는 도구',4]];
+  const art=k=>{
+    const s=[`<rect x="130" y="25" width="60" height="100" rx="10" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="160" cy="70" r="12" fill="#b8f5d0" stroke="currentColor" stroke-width="3"/>`,
+      `<rect x="90" y="35" width="90" height="40" rx="12" fill="#b8f5d0" stroke="currentColor" stroke-width="3"/><rect x="140" y="85" width="90" height="34" rx="12" fill="none" stroke="currentColor" stroke-width="3"/>`,
+      `<path d="M130 120 h60 l-8 -40 h-44z" fill="#b8f5d0" stroke="currentColor" stroke-width="3"/><path d="M160 80 V45 M160 60 q-20 -20 -30 -10 M160 55 q20 -20 32 -8" fill="none" stroke="currentColor" stroke-width="3"/>`,
+      `<rect x="100" y="40" width="50" height="75" rx="4" fill="#b8f5d0" stroke="currentColor" stroke-width="3"/><rect x="165" y="40" width="50" height="75" rx="4" fill="none" stroke="currentColor" stroke-width="3"/>`,
+      `<path d="M160 25 l45 18 v30 c0 28 -20 44 -45 52 c-25 -8 -45 -24 -45 -52 v-30z" fill="#b8f5d0" stroke="currentColor" stroke-width="3"/><path d="M142 75 l12 12 l24 -26" fill="none" stroke="currentColor" stroke-width="3"/>`];
+    return `<svg viewBox="0 0 320 150" aria-hidden="true" style="color:var(--ink)">${s[k]}</svg>`;
+  };
+  const list=document.getElementById('show-list');
+  list.innerHTML=works.map(([t,d,k])=>`<article class="show">${art(k)}<div><h3>${t}</h3><p>${d}</p></div></article>`).join('');
+  const step=dir=>list.scrollBy({left:dir*(list.querySelector('.show').offsetWidth+16),behavior:'smooth'});
+  document.getElementById('prev').addEventListener('click',()=>step(-1));
+  document.getElementById('next').addEventListener('click',()=>step(1));
+  list.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+}
+</script>
+</body>
+</html>
